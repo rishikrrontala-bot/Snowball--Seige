@@ -1,0 +1,1500 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="author" content="Rishik Rontala" />
+    <meta name="theme-color" content="#071741" />
+    <meta
+      name="description"
+      content="Defend three snowy towns, challenge the bosses and deliver presents on 18 winter routes."
+    />
+    <title>Snowball Siege</title>
+
+    <!-- Use the local Snowball Siege font, artwork and offline player. -->
+    <link rel="stylesheet" href="../../../Cybersecurity%20and%20AI%20/The%20Twelve%20Seconds%20of%20Christmas/snowball-siege/node_modules/@fontsource/jersey-10/latin-400.css" />
+    <script defer src="../../../Cybersecurity%20and%20AI%20/The%20Twelve%20Seconds%20of%20Christmas/snowball-siege/player-preview/siege-player.js"></script>
+
+    <style>
+      /* Colors, type and the game window */
+      :root {
+        font-family: 'Jersey 10', monospace;
+        color: #fff;
+        --ink: #081839;
+        --p: clamp(2px, 0.28vmin, 4px);
+        --gold: #ffdc62;
+        font-synthesis: none;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body {
+        margin: 0;
+        background: #07163d;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: none;
+      }
+      body:before {
+        position: fixed;
+        content: '';
+        inset: -30px;
+        background:
+          linear-gradient(#020c2bbf, #040f2bbb),
+          url('../../../Cybersecurity%20and%20AI%20/The%20Twelve%20Seconds%20of%20Christmas/snowball-siege/public/title.png') center/cover;
+        filter: blur(23px);
+      }
+      .sr {
+        position: absolute;
+        clip-path: inset(50%);
+        height: 1px;
+        width: 1px;
+        overflow: hidden;
+      }
+      #game {
+        position: relative;
+        width: 100vw;
+        height: 100dvh;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Title artwork, playing field and snowfall */
+      #home {
+        position: absolute;
+        width: min(100vw, 208dvh);
+        height: min(100dvh, 71vw);
+        overflow: hidden;
+        container-type: size;
+        box-shadow: 0 0 6vw #0006;
+      }
+      #titleArt {
+        position: absolute;
+        inset: 0;
+        background: center/100% 100% no-repeat url('../../../Cybersecurity%20and%20AI%20/The%20Twelve%20Seconds%20of%20Christmas/snowball-siege/public/title.png');
+        image-rendering: auto;
+      }
+      #field {
+        position: relative;
+        width: min(100vw, 177.77778dvh);
+        aspect-ratio: 16/9;
+        container-type: inline-size;
+        box-shadow: 0 1vw 8vw #021035bb;
+      }
+      #arena {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+        touch-action: none;
+        outline: none;
+      }
+      #flakes {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* Home menu, keyboard focus and button borders */
+      #home .homeButtons {
+        position: absolute;
+        top: 58%;
+        left: 50%;
+        transform: translateX(-50%);
+        display: grid;
+        gap: 2.2cqh;
+        width: 27.5cqw;
+        justify-items: center;
+      }
+      button {
+        border: 0;
+        font: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+        color: inherit;
+        background: none;
+        padding: 0;
+      }
+      button:focus-visible {
+        outline: 3px solid #ffef7e;
+        outline-offset: 5px;
+      }
+      button:disabled { cursor: wait; }
+      svg {
+        width: 1em;
+        height: 1em;
+        flex-shrink: 0;
+        filter: drop-shadow(0 0.07em 0 #0613388a);
+      }
+      .big,
+      .iconBtn,
+      .badge,
+      .hudGroup,
+      .panel,
+      .card,
+      .smallHud,
+      #boss,
+      .countLabel {
+        --b: var(--p);
+        --dark: #081437;
+        --hi: #799bde;
+        --face: #183672;
+        --shadow: #0b2456;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--face);
+        border: var(--b) solid var(--dark);
+        box-shadow:
+          inset 0 var(--b) var(--hi),
+          inset var(--b) 0 var(--hi),
+          inset calc(-1 * var(--b)) 0 var(--shadow),
+          inset 0 calc(-2 * var(--b)) var(--shadow);
+        border-radius: calc(4 * var(--b));
+        text-shadow: 0 0.065em var(--dark);
+        line-height: 1;
+      }
+      .big,
+      .iconBtn,
+      .card {
+        transition:
+          translate 110ms,
+          filter 110ms;
+        isolation: isolate;
+      }
+      .big {
+        padding: 0.34em 0.9em 0.43em;
+        min-width: 6.2em;
+        gap: 0.35em;
+        letter-spacing: 0.015em;
+        text-transform: uppercase;
+        font-size: clamp(22px, 4.5vmin, 48px);
+        --face: linear-gradient(#366dcc 0 47%, #2552ae 48%);
+        --hi: #75b5ff;
+        --shadow: #112f78;
+        box-shadow:
+          inset 0 var(--b) var(--hi),
+          inset var(--b) 0 var(--hi),
+          inset calc(-1 * var(--b)) 0 var(--shadow),
+          inset 0 calc(-2 * var(--b)) var(--shadow),
+          0 var(--b) 0 var(--dark),
+          0 calc(2 * var(--b)) 0 #05143d55;
+      }
+      .big:after {
+        content: '';
+        position: absolute;
+        left: calc(2 * var(--b));
+        top: var(--b);
+        width: 14%;
+        height: var(--b);
+        background: #fff9;
+      }
+      .primary {
+        --face: linear-gradient(#ff5444 0%, #f6363d 48%, #e71b32 49%, #d6192d 100%);
+        --hi: #ff9d83;
+        --shadow: #961332;
+        text-shadow:
+          0 0.065em #9c1431,
+          0 0.1em #821132;
+      }
+      .homeButtons .primary {
+        font-size: 8.1cqh;
+        min-width: 0;
+        width: 100%;
+        height: 13.25cqh;
+        gap: 0.23em;
+        letter-spacing: 0.035em;
+        padding: 0.1em 0.33em 0.18em;
+      }
+      .homeButtons .primary svg {
+        width: 0.57em;
+        height: 0.57em;
+      }
+      .homeButtons .secondary {
+        font-size: 4.55cqh;
+        min-width: 0;
+        width: 88%;
+        height: 9.65cqh;
+        padding-inline: 0.4em;
+      }
+      .homeButtons .secondary svg {
+        width: 0.76em;
+        height: 0.76em;
+        color: #d3edff;
+      }
+
+      /* Credits, settings and score badges */
+      #byline {
+        position: absolute;
+        bottom: 2cqh;
+        width: 100%;
+        text-shadow: 0 0.08em 0 #f2faff99;
+        color: #182f69;
+        letter-spacing: 0.01em;
+        font-size: 2.5cqh;
+        text-align: center;
+      }
+      #byline span { color: #1e3875; }
+      #utilities {
+        position: absolute;
+        top: max(2.9vmin, env(safe-area-inset-top));
+        right: max(2.9vmin, env(safe-area-inset-right));
+        display: flex;
+        gap: 1.1vmin;
+        z-index: 5;
+      }
+      .iconBtn {
+        width: clamp(42px, 6.5vmin, 78px);
+        aspect-ratio: 1;
+        font-size: clamp(20px, 3.4vmin, 42px);
+        --hi: #5577c8;
+        --face: #11285bed;
+        --shadow: #0a1a45;
+      }
+      .badge {
+        background: #0c214de8;
+        gap: 0.41em;
+        font-size: 3.65cqh;
+        left: 2.9cqh;
+        top: 2.9cqh;
+        width: fit-content;
+        padding: 0.23em 0.6em 0.32em 0.44em;
+        letter-spacing: 0.015em;
+        --hi: #465fa9;
+        --shadow: #081944;
+      }
+      .badge svg {
+        width: 0.92em;
+        height: 0.92em;
+      }
+      .badge b {
+        color: var(--gold);
+        font-weight: 400;
+      }
+      @media (hover: hover) {
+        button:is(.big, .iconBtn, .card):hover {
+          translate: 0 -2px;
+          filter: brightness(1.16);
+        }
+        .link:hover { color: #fff; }
+      }
+      button:is(.big, .iconBtn, .card):active {
+        translate: 0 var(--p);
+        filter: brightness(0.94);
+      }
+
+      /* Hearts, stars, wave progress and boss health */
+      #hud {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        --p: 0.19cqw;
+      }
+      .hudGroup,
+      .smallHud,
+      #boss {
+        position: absolute;
+        background: #091b48ef;
+        --hi: #4967ab;
+        --shadow: #091a3d;
+        font-size: 2.45cqw;
+        gap: 0.4em;
+        padding: 0.17em 0.52em 0.26em;
+        height: 4.4cqw;
+        top: 1cqw;
+        letter-spacing: 0.025em;
+      }
+      .hudGroup.left { left: 1cqw; }
+      #hearts,
+      #starMeter {
+        display: flex;
+        gap: 0.1em;
+      }
+      #hearts svg {
+        height: 1.06em;
+        width: 1.06em;
+      }
+      #starMeter {
+        border-left: var(--p) solid #6479af;
+        padding-left: 0.42em;
+        font-size: 0.75em;
+        gap: 0.18em;
+      }
+      .empty {
+        filter: grayscale(1) brightness(0.54) !important;
+        opacity: 0.85;
+      }
+      .hudGroup.middle {
+        left: 50%;
+        transform: translateX(-50%);
+        flex-direction: column;
+        gap: 0.07em;
+        width: 16cqw;
+        padding: 0 0.55em 0.16em;
+        font-size: 2.42cqw;
+      }
+      .hudGroup.right {
+        right: 1cqw;
+        gap: 0.5em;
+        padding-right: 0;
+        font-size: 2.7cqw;
+        color: var(--gold);
+      }
+      .hudGroup.right .iconBtn {
+        pointer-events: auto;
+        font-size: 1.8cqw;
+        width: 4.42cqw;
+        margin-right: -0.21cqw;
+        margin-top: 0.26cqw;
+      }
+      #progress,
+      #dashLabel i,
+      #boss i {
+        width: 100%;
+        background: #334b80;
+        height: 0.4cqw;
+        overflow: hidden;
+      }
+      #progress div,
+      #dashLabel i:before,
+      #boss i:before {
+        display: block;
+        content: '';
+        width: var(--bar, 0%);
+        height: 100%;
+        background: #6dffdb;
+      }
+      .smallHud {
+        top: auto;
+        bottom: 0.88cqw;
+        font-size: 1.94cqw;
+        height: auto;
+        padding: 0.28em 0.55em 0.35em;
+      }
+      #dashLabel { left: 1cqw; }
+      #dashLabel i {
+        width: 5cqw;
+        height: 0.65cqw;
+      }
+      #remain { right: 1cqw; }
+      #boss {
+        top: auto;
+        bottom: 0.85cqw;
+        left: 50%;
+        transform: translateX(-50%);
+        height: auto;
+        font-size: 2cqw;
+        gap: 0.6em;
+      }
+      #boss i {
+        width: 15cqw;
+        height: 0.74cqw;
+      }
+      #boss i:before { background: #f44d60; }
+      #message {
+        position: absolute;
+        top: 13%;
+        width: 100%;
+        font-size: 3.1cqw;
+        text-align: center;
+        text-shadow:
+          0 0.1em #152759,
+          0 0 0.25em #0e2776;
+      }
+      #count {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 2%;
+        text-shadow: 0 0.06em #142454;
+      }
+      .countLabel {
+        --b: 0.25cqw;
+        --hi: #6a95e7;
+        flex-direction: column;
+        background: #0a2157ee;
+        padding: 1.5cqw 3cqw 1.8cqw;
+        gap: 0.3cqw;
+        font-size: 2.5cqw;
+      }
+      .countLabel strong {
+        color: var(--gold);
+        font-size: 5cqw;
+        font-weight: 400;
+        text-transform: uppercase;
+      }
+      .countLabel small {
+        color: #c1dcff;
+        font-size: 1.9cqw;
+      }
+
+      /* Pause, instructions, upgrades and results */
+      #dialog {
+        position: absolute;
+        inset: 0;
+        z-index: 4;
+        background: #020c2b9c;
+        display: grid;
+        place-items: center;
+        backdrop-filter: blur(3px);
+        padding: 2vmin;
+        overflow: auto;
+        touch-action: pan-y;
+      }
+      .panel {
+        flex-direction: column;
+        padding: clamp(18px, 4.2vmin, 55px);
+        gap: 2.15vmin;
+        background: linear-gradient(#183876, #0b204f);
+        --hi: #6596eb;
+        --shadow: #071939;
+        max-width: min(95vw, 1040px);
+        font-size: clamp(21px, 3.6vmin, 44px);
+        text-align: center;
+      }
+      .panel h2 {
+        font-size: clamp(38px, 7.1vmin, 90px);
+        font-weight: 400;
+        line-height: 0.88;
+        margin: 0;
+        color: var(--gold);
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        text-shadow:
+          0 0.055em #a14128,
+          0 0.1em #081435;
+      }
+      .panel p,
+      .panel h3 {
+        font-weight: 400;
+        margin: 0;
+        line-height: 1.04;
+      }
+      .panel .sub {
+        font-size: 0.87em;
+        color: #bfd9ff;
+        max-width: 24em;
+      }
+      .panel .link {
+        padding: 0.15em 0.5em;
+        color: #b9d9ff;
+        font-size: 0.86em;
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+      .panel .big { min-width: 7.6em; }
+      .panel .close {
+        position: absolute;
+        right: 1.6vmin;
+        top: 1.6vmin;
+        width: clamp(32px, 4.9vmin, 60px);
+        font-size: 2.5vmin;
+      }
+      .panel.how { padding-inline: 5.8vmin; }
+      .how table {
+        font-size: 0.83em;
+        text-align: left;
+        color: #eef6ff;
+        border-collapse: collapse;
+        line-height: 1.05;
+      }
+      .how td {
+        padding: 0.23em 0.55em;
+        border-bottom: 1px solid #4162a2;
+      }
+      .how td:nth-child(1) {
+        color: #ffdf74;
+        white-space: nowrap;
+      }
+      .how small {
+        font-size: 0.65em;
+        color: #aac5ee;
+        max-width: 30em;
+      }
+      .cards {
+        display: flex;
+        gap: 1.6vmin;
+      }
+      .card {
+        flex-direction: column;
+        width: min(26vw, 28vmin, 272px);
+        padding: 2vmin 1.3vmin 2.5vmin;
+        gap: 1.15vmin;
+        --face: linear-gradient(#2959a7, #183471);
+        --hi: #79acff;
+        --shadow: #0f2451;
+      }
+      .card svg {
+        font-size: 6.5vmin;
+        margin: 0.17em 0;
+      }
+      .card small {
+        color: #c7e5ff;
+        font-size: 0.66em;
+      }
+      .card strong {
+        font-weight: 400;
+        color: #ffe377;
+        font-size: 1.08em;
+      }
+      .card em {
+        font-size: 0.8em;
+        font-style: normal;
+        line-height: 1.04;
+      }
+      .card kbd {
+        font: inherit;
+        font-size: 0.7em;
+        background: #0b2151;
+        padding: 0.12em 0.36em;
+        border-radius: 4px;
+        align-self: flex-start;
+      }
+
+      /* Touch controls and movement stick */
+      #mobile {
+        position: absolute;
+        bottom: max(env(safe-area-inset-bottom), 2.6vmin);
+        left: 4%;
+        right: 4%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+      }
+      #mobile .big,
+      .pad {
+        font-size: clamp(21px, 4.1vmin, 38px);
+        min-width: 4em;
+        background: #10275abf;
+        pointer-events: auto;
+        padding: 0.42em 0.86em 0.52em;
+      }
+      .pad {
+        pointer-events: none;
+        border-radius: 8px;
+      }
+      #stick {
+        width: 10cqw;
+        height: 10cqw;
+        position: absolute;
+        pointer-events: none;
+        border-radius: 50%;
+        background: #122c7660;
+        border: 0.3cqw solid white;
+        translate: -50% -50%;
+        display: grid;
+        place-items: center;
+      }
+      #stick i {
+        width: 52%;
+        height: 52%;
+        border-radius: 50%;
+        background: white;
+        opacity: 0.7;
+      }
+
+      /* Portrait screens and reduced motion */
+      @media (max-aspect-ratio: 1/1) {
+        #home {
+          width: 100vw;
+          height: 100dvh;
+          background: linear-gradient(180deg, #091c57, #153373 50%, #081944);
+        }
+        #titleArt {
+          top: clamp(10%, 50% - 53vw, 24%);
+          height: 65vw;
+          width: 110%;
+          left: -5%;
+          mask-image: linear-gradient(transparent, #000 7% 87%, transparent);
+        }
+        #home .homeButtons {
+          top: calc(clamp(10%, 50% - 53vw, 24%) + 69vw);
+          width: min(64vw, 550px);
+          gap: 2.3vmin;
+        }
+        .homeButtons .primary {
+          font-size: 12vmin;
+          height: 17vmin;
+        }
+        .homeButtons .secondary {
+          font-size: 7vmin;
+          height: 13vmin;
+        }
+        #record {
+          top: 3vmin;
+          left: 3vmin;
+          font-size: 6vmin;
+          height: 42px;
+        }
+        #byline,
+        #byline span {
+          font-size: 4.6vmin;
+          color: #c8daff;
+          text-shadow: 0 2px #061634;
+        }
+        .cards {
+          flex-direction: column;
+          gap: 1.8vmin;
+        }
+        .card {
+          width: 78vw;
+          display: grid;
+          grid-template-columns: 10vw auto 6vw;
+          grid-template-rows: auto auto auto;
+          padding: 2.5vmin 3vmin;
+          text-align: left;
+          column-gap: 3vmin;
+        }
+        .card kbd { grid-area: 1/3/3/4; }
+        .card svg {
+          grid-area: 1/1/4/2;
+          font-size: 9vw;
+        }
+        .card em,
+        .card small,
+        .card strong { grid-column: 2; }
+        .panel .close { font-size: 4vmin; }
+        .panel.how {
+          padding-inline: 4vw;
+          padding-top: 7vmin;
+        }
+        .panel.how h2 { font-size: 9vmin; }
+        .hudGroup.right .iconBtn {
+          width: 6cqw;
+          font-size: 3cqw;
+        }
+        #mobile { bottom: 12%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+        #flakes { display: none; }
+      }
+      #dialog.victory { animation: reveal 1.65s ease-out; }
+      @keyframes reveal {
+        0%,
+        65% { opacity: 0; }
+        100% { opacity: 1; }
+      }
+
+      /* Fit the controls around the arena on phones and tablets */
+      @media (max-aspect-ratio: 1/1) {
+        #field { top: -6dvh; }
+        #mobile {
+          bottom: 10dvh;
+          left: 9%;
+          right: 9%;
+        }
+        #mobile:before {
+          content: 'Rotate for a bigger view';
+          position: absolute;
+          bottom: calc(100% + 3vmin);
+          width: 100%;
+          font-size: 4.2vmin;
+          color: #e0edff;
+          text-align: center;
+        }
+        #stick {
+          width: 17vw;
+          height: 17vw;
+        }
+      }
+      @media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 3/4) {
+        #titleArt {
+          top: 9%;
+          height: 57vw;
+          width: 100%;
+          left: 0;
+        }
+        #home .homeButtons {
+          top: 61%;
+          gap: 1.6vmin;
+        }
+        .homeButtons .primary {
+          font-size: 8vmin;
+          height: 12vmin;
+        }
+        .homeButtons .secondary {
+          font-size: 5vmin;
+          height: 9vmin;
+        }
+        #byline,
+        #byline span { font-size: 2.8vmin; }
+        #mobile { bottom: 5dvh; }
+      }
+      @media (max-height: 510px) and (orientation: landscape) {
+        .panel.how {
+          padding: 2.8vmin 6vmin;
+          gap: 1.7vmin;
+          font-size: 4.7vmin;
+        }
+        .panel.how h2 { font-size: 8vmin; }
+        .panel.how .big { font-size: 5.3vmin; }
+        #mobile {
+          left: 0;
+          right: 0;
+          bottom: 12%;
+        }
+        .pad { font-size: 4.5vmin; }
+        #mobile .big { padding: 0.6em; }
+        .hudGroup.right .iconBtn {
+          font-size: 2.5cqw;
+          width: 5.6cqw;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #dialog.victory { animation: none; }
+      }
+
+      /* Move status off the snowfield on narrow phones. */
+      @media (max-aspect-ratio: 3/4) {
+        #hud { --p: 0.45cqw; }
+        .hudGroup {
+          top: -14cqw;
+          height: 10.5cqw;
+          font-size: 4.3cqw;
+          padding-inline: 0.38em;
+        }
+        .hudGroup.left {
+          left: 2cqw;
+          font-size: 3.8cqw;
+        }
+        .hudGroup.middle {
+          left: 55%;
+          width: 24cqw;
+          font-size: 4.6cqw;
+        }
+        .hudGroup.right {
+          right: 2cqw;
+          font-size: 4.7cqw;
+          padding-right: 0;
+        }
+        .hudGroup.right .iconBtn {
+          width: 10.4cqw;
+          font-size: 4.4cqw;
+        }
+        #progress { height: 0.95cqw; }
+        #boss,
+        .smallHud {
+          bottom: -11cqw;
+          font-size: 3.8cqw;
+        }
+        #boss i { width: 12cqw; }
+        #dashLabel i { width: 8cqw; }
+        #message { font-size: 5cqw; }
+        .countLabel { padding: 3cqw 5cqw; }
+        .countLabel strong { font-size: 8cqw; }
+        .countLabel small { font-size: 4cqw; }
+        #mobile .big,
+        .pad {
+          font-size: 6.6vmin;
+          min-height: 14vmin;
+        }
+        .pad {
+          color: #d9eaff;
+          border: 2px dashed #96aee0;
+          padding: 0.55em;
+        }
+      }
+
+      /* Classic and Blizzard difficulty */
+      .modeSwitch {
+        display: flex;
+        width: 88%;
+        gap: var(--p);
+        border: var(--p) solid #081437;
+        border-radius: calc(3 * var(--p));
+        background: #081437;
+        box-shadow: 0 var(--p) 0 #0814378c;
+      }
+      .modeSwitch button {
+        flex: 1;
+        color: #d9e8ff;
+        text-transform: uppercase;
+        font-size: min(3.45cqh, 2.22cqw);
+        line-height: 1;
+        padding: 0.27em 0.1em 0.34em;
+        background: #162f69;
+        border-radius: calc(2 * var(--p));
+        box-shadow: inset 0 var(--p) #435f9f;
+        text-shadow: 0 0.08em #091942;
+      }
+      .modeSwitch button[aria-pressed='true'] {
+        background: linear-gradient(#ffeb79 49%, #ffd54b 50%);
+        color: #302141;
+        box-shadow:
+          inset 0 var(--p) #fff6c9,
+          inset 0 calc(-1 * var(--p)) #de8e17;
+        text-shadow: none;
+      }
+      .modeSwitch button:hover { filter: brightness(1.13); }
+      .blizzard .hudGroup.middle {
+        width: 18cqw;
+        color: #bcf6ff;
+        border-color: #103b73;
+      }
+
+      /* Combo counter and rewards */
+      #combo {
+        position: absolute;
+        top: 1cqw;
+        right: 19cqw;
+        font-size: 2cqw;
+        line-height: 1;
+        display: flex;
+        height: 4.4cqw;
+        align-items: center;
+        background: #102756ed;
+        border: var(--p) solid var(--ink);
+        border-radius: 0.72cqw;
+        padding: 0 0.55em 0.18em;
+        gap: 0.48em;
+        color: white;
+        letter-spacing: 0.015em;
+        overflow: hidden;
+      }
+      #combo strong {
+        color: #ffdf67;
+        font-size: 1.35em;
+        font-weight: 400;
+      }
+      #combo i {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 0.22em;
+        transform-origin: left;
+        transform: scaleX(var(--remaining, 1));
+        background: #ffdb45;
+      }
+      #combo.max {
+        background: #751e43;
+        border-color: #43173b;
+      }
+      .results {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.4em;
+        background: #091f50a3;
+        border: var(--p) solid #4167a3;
+        border-radius: calc(3 * var(--p));
+        padding: 0.55em 0.3em;
+      }
+      .results div {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        color: var(--gold);
+        border-right: 1px solid #345585;
+        padding: 0 0.46em;
+      }
+      .results div:last-child { border-right: 0; }
+      .results small {
+        font-size: 0.68em;
+        color: #e0ebff;
+        white-space: nowrap;
+      }
+      .loadout {
+        display: flex;
+        gap: 0.8em;
+        font-size: 0.79em;
+        align-items: center;
+        color: #cadfff;
+      }
+      .loadout span {
+        display: flex;
+        align-items: center;
+        gap: 0.12em;
+      }
+      .loadout svg {
+        width: 0.96em;
+        height: 0.96em;
+      }
+      .waveResult {
+        font-size: 0.83em;
+        color: #bcffed;
+      }
+      .panel.how .cold { color: #a7f6ff; }
+      .card:focus-visible {
+        outline: 3px solid #ffdf58;
+        outline-offset: 3px;
+      }
+      @media (max-aspect-ratio: 1/1) {
+        .modeSwitch button {
+          font-size: 5.5vmin;
+          min-height: 10vmin;
+        }
+        .modeSwitch { width: 96%; }
+        #home .homeButtons { gap: 1.9vmin; }
+        .results {
+          font-size: min(5.1vw, 28px);
+          gap: 0.1em;
+        }
+        .results div { padding: 0 0.3em; }
+        .loadout {
+          font-size: min(4.6vw, 25px);
+          gap: 0.55em;
+        }
+      }
+      @media (max-aspect-ratio: 3/4) {
+        .blizzard .hudGroup.middle {
+          width: 25cqw;
+          font-size: 4.15cqw;
+        }
+        #combo {
+          top: -24cqw;
+          right: 2cqw;
+          height: 8cqw;
+          font-size: 4cqw;
+        }
+        .panel { padding-inline: 4vw; }
+      }
+      @media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 3/4) {
+        .modeSwitch button {
+          font-size: 4vmin;
+          min-height: 7vmin;
+        }
+        #home .homeButtons {
+          top: 57%;
+          gap: 1.4vmin;
+        }
+      }
+      @media (max-height: 510px) and (orientation: landscape) {
+        .panel {
+          padding: 3vmin;
+          gap: 1.9vmin;
+          font-size: 4.5vmin;
+        }
+        .panel .big { font-size: 5.7vmin; }
+        .panel.how { font-size: 4.2vmin; }
+        .card { width: 35vmin; }
+        .modeSwitch button {
+          min-height: 7.8vmin;
+          font-size: 4.05vmin;
+        }
+        #home .homeButtons {
+          top: 56%;
+          gap: 1.85cqh;
+        }
+      }
+      .countLabel .skip {
+        margin-top: 0.36em;
+        color: #a9c5e5;
+        font-size: max(14px, 1.55cqw);
+      }
+
+      /* Map, powers and campaign journal */
+      #mapsButton {
+        position: absolute;
+        top: 11.7cqh;
+        font-size: clamp(16px, 3.25cqh, 38px);
+        text-transform: uppercase;
+        padding: 0.36em 0.6em 0.44em;
+        background: linear-gradient(#2b579d 48%, #1a397d 49%);
+        --hi: #8ac6ff;
+      }
+      #mapsButton:hover,
+      .journalTabs button:hover { filter: brightness(1.27); }
+      #mapsButton svg:nth-of-type(2) { margin-left: 0.3em; }
+      #power {
+        pointer-events: auto;
+        left: 15.2cqw;
+        color: #ffdf69;
+        border-color: #794327;
+        background: #202652;
+      }
+      #power.cooling {
+        color: #b6d3f2;
+        border-color: #1b3763;
+      }
+      .reward,
+      .journalHead span {
+        display: flex;
+        gap: 0.35em;
+        align-items: center;
+        justify-content: center;
+        color: var(--gold);
+        font-size: 0.91em;
+      }
+      .reward svg,
+      .journalHead svg {
+        width: 1em;
+        height: 1em;
+      }
+      .journal {
+        width: min(95vw, 125vmin, 1070px);
+        padding: 3.7vmin;
+        gap: 2.1vmin;
+        font-size: clamp(18px, min(3.6vmin, 2.7vw), 34px);
+      }
+      .journalHead {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .journalHead h2 { font-size: 1.85em; }
+      .journalHead span {
+        padding: 0.35em 0.55em;
+        background: #0a1b46;
+        border-radius: 6px;
+      }
+      .journalTabs {
+        display: flex;
+        padding: 3px;
+        background: #081a42;
+        border-radius: 6px;
+        gap: 2px;
+      }
+      .journalTabs button {
+        font-size: 0.95em;
+        text-transform: uppercase;
+        color: #abcfff;
+        padding: 0.25em 1.3em 0.32em;
+        line-height: 1;
+        border-radius: 4px;
+        background: #15306b;
+      }
+      .journalTabs .current {
+        background: linear-gradient(#ffed82 50%, #ffcf44 50%);
+        color: #192352;
+      }
+      .chapters {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.6vmin;
+        width: 100%;
+      }
+      .place {
+        display: flex;
+        flex-direction: column;
+        gap: 0.28em;
+        align-items: center;
+        background: linear-gradient(#254889, #102a5b);
+        border: var(--p) solid #071837;
+        box-shadow: inset 0 0 0 var(--p) #3d65ab;
+        border-radius: calc(4 * var(--p));
+        padding: 0.48em 0.48em 0.7em;
+      }
+      .postcard {
+        position: relative;
+        aspect-ratio: 2.1;
+        width: 100%;
+        border: 2px solid #071837;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 0.22em;
+      }
+      .scenery {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .portrait {
+        position: absolute;
+        right: 2%;
+        bottom: 1%;
+        height: 82%;
+        image-rendering: pixelated;
+        filter: drop-shadow(0 3px #08183a70);
+      }
+      .postcard span {
+        position: absolute;
+        left: 4%;
+        top: 8%;
+        background: #0b204dde;
+        padding: 0.16em 0.42em 0.21em;
+        font-size: 0.72em;
+        text-transform: uppercase;
+        border-radius: 4px;
+        color: #fff2b0;
+      }
+      .place h3 { font-size: 1.17em; }
+      .place small {
+        color: #92efff;
+        font-size: 0.8em;
+      }
+      .place p {
+        color: #dce9ff;
+        font-size: 0.85em;
+        margin: 0.08em 0 0.33em;
+      }
+      .place .big,
+      .place .lock,
+      .place .equipped {
+        font-size: 0.9em;
+        width: 95%;
+        padding: 0.43em 0.2em 0.51em;
+        min-width: 0;
+        margin-top: 0.15em;
+      }
+      .place .lock,
+      .place .equipped {
+        color: #bed2f2;
+        line-height: 1.15;
+        padding-block: 0.48em 0.55em;
+        border: var(--p) solid #12295d;
+        border-radius: 6px;
+        background: #0b2049;
+      }
+      .place .equipped { color: #79ffe0; }
+      .powerCard.chosen { box-shadow: inset 0 0 0 var(--p) #86f1d2; }
+      .powerCard .token {
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        width: 3em;
+        aspect-ratio: 1;
+        background: #0c2454;
+        box-shadow: inset 0 3px #07173a;
+        margin: 0.1em;
+      }
+      .token svg {
+        width: 1.83em;
+        height: 1.83em;
+      }
+      .powerCard p { min-height: 2.2em; }
+      .unlockHint {
+        margin: auto 0;
+        color: var(--gold);
+        font-size: 0.9em;
+        padding: 0.3em;
+      }
+      .journal .sub {
+        max-width: none;
+        font-size: 0.8em;
+      }
+      .journal .link { padding: 0 0.4em 0.1em; }
+      .countLabel > span:first-child {
+        font-size: 0.95em;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #93ffeb;
+      }
+
+      /* Campaign layout on small screens */
+      @media (max-aspect-ratio: 1/1) {
+        #mapsButton {
+          top: calc(3vmin + 52px);
+          left: 3vmin;
+          font-size: clamp(16px, 4.7vmin, 28px);
+        }
+        .journal {
+          padding: 4vmin;
+          font-size: clamp(19px, 5vmin, 28px);
+          gap: 2.4vmin;
+        }
+        .journalHead h2 { font-size: 1.5em; }
+        .chapters {
+          grid-template-columns: 1fr;
+          gap: 2vmin;
+        }
+        .place {
+          display: grid;
+          grid-template-columns: 36% 1fr 1fr;
+          padding: 0.42em 0.5em 0.62em;
+          column-gap: 0.34em;
+          row-gap: 0.18em;
+        }
+        .place .postcard,
+        .powerCard .token {
+          grid-area: 1/1/4/2;
+          aspect-ratio: 1.33;
+          justify-self: center;
+        }
+        .postcard span { font-size: 0.67em; }
+        .place h3,
+        .place p,
+        .place small,
+        .place .unlockHint { grid-column: 2/4; }
+        .place .big,
+        .place .lock,
+        .place .equipped {
+          width: 100%;
+          padding-inline: 0.17em;
+          font-size: 0.84em;
+          line-height: 1;
+        }
+        .place .big:first-of-type:not(:last-child),
+        .place > .lock:first-of-type,
+        .place > .equipped { grid-column: 1/3; }
+        .place .lock { grid-column: 1/3; }
+        .powerCard .lock { grid-column: 3/4; }
+        .powerCard .big:not(.primary) { grid-column: 1/3; }
+        .place p { margin: 0; }
+        .powerCard p { min-height: 0; }
+        .place .big:last-child {
+          white-space: nowrap;
+          padding-inline: 0.4em;
+        }
+        .place .unlockHint {
+          grid-column: 1/4;
+          font-size: 0.82em;
+          padding: 0.2em;
+        }
+        .powerCard .token { aspect-ratio: 1; }
+      }
+      @media (max-aspect-ratio: 3/4) {
+        #power {
+          bottom: -23cqw;
+          left: 50%;
+          transform: translateX(-50%);
+          min-height: 9cqw;
+        }
+        #boss { font-size: 3.35cqw; }
+      }
+      @media (max-height: 510px) and (orientation: landscape) {
+        .journal {
+          width: 86vw;
+          padding: 2.4vmin;
+          font-size: 4.2vmin;
+          gap: 1.3vmin;
+        }
+        .journalHead h2 { font-size: 1.43em; }
+        .postcard { aspect-ratio: 3.5; }
+        .place {
+          padding: 0.3em 0.5em 0.45em;
+          gap: 0.14em;
+        }
+        .place .big,
+        .place .lock,
+        .place .equipped { padding-block: 0.3em 0.4em; }
+        .journalTabs button { padding-block: 0.14em 0.2em; }
+        #mapsButton { top: max(13.5cqh, 42px); }
+      }
+
+      /* Arcade events, records and track selection */
+      #arcadeButton {
+        position: absolute;
+        top: 20.5cqh;
+        font-size: clamp(16px, 3.25cqh, 38px);
+        padding: 0.34em 0.62em 0.44em;
+        background: linear-gradient(#237a93 48%, #105677 49%);
+        --hi: #77f9f6;
+        text-transform: uppercase;
+      }
+      #arcadeButton:hover,
+      .track:hover { filter: brightness(1.2); }
+      .arcade {
+        width: min(90vw, 88vmin, 770px);
+        padding: 3.4vmin;
+        gap: 1.7vmin;
+      }
+      .arcade h3 {
+        display: flex;
+        gap: 0.38em;
+        align-items: center;
+        color: #ffe480;
+        font-size: 1.2em;
+      }
+      .arcade h3 svg {
+        width: 1em;
+        height: 1em;
+      }
+      .arcade .sub { font-size: 0.8em; }
+      .tracks {
+        display: grid;
+        gap: 1.1vmin;
+        width: 100%;
+      }
+      .track {
+        display: flex;
+        gap: 0.55em;
+        align-items: center;
+        text-align: left;
+        background: #0b2255;
+        border: var(--p) solid #071942;
+        box-shadow: inset 0 var(--p) #496fb1;
+        border-radius: 8px;
+        padding: 0.22em 0.4em;
+      }
+      .track img {
+        width: 24%;
+        height: 7.5vmin;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      .track b,
+      .track small {
+        display: block;
+        font-weight: 400;
+        line-height: 1;
+      }
+      .track small {
+        font-size: 0.76em;
+        color: #badfff;
+      }
+      .track strong {
+        font-size: 0.79em;
+        color: #ffe483;
+        font-weight: 400;
+        margin-left: auto;
+        white-space: nowrap;
+      }
+      .arcade .big { font-size: 1em; }
+      .arcade .link { padding: 0; }
+      #power {
+        left: 1cqw;
+        bottom: 5.2cqw;
+      }
+
+      /* Arcade layout on phones and short screens */
+      @media (max-aspect-ratio: 1/1) {
+        #arcadeButton {
+          top: calc(3vmin + 52px);
+          left: auto;
+          right: 3vmin;
+          font-size: clamp(16px, 4.7vmin, 28px);
+        }
+        .arcade { width: 95vw; }
+        .track { font-size: min(5.1vw, 28px); }
+        .track img { height: 12vw; }
+      }
+      @media (max-aspect-ratio: 3/4) {
+        #power {
+          bottom: -23cqw;
+          left: 50%;
+          transform: translateX(-50%);
+          min-height: 9cqw;
+        }
+      }
+      @media (max-height: 510px) and (orientation: landscape) {
+        #arcadeButton { top: max(25cqh, 80px); }
+        .arcade {
+          width: 120vmin;
+          font-size: 4.5vmin;
+          gap: 1.3vmin;
+          padding: 2vmin;
+        }
+        .arcade h2 { font-size: 7vmin; }
+        .arcade .sub { max-width: none; }
+        .track img { height: 8vmin; }
+      }
+      @media (pointer: coarse) and (orientation: landscape) {
+        #mobile {
+          left: auto;
+          right: 2%;
+          bottom: 13%;
+        }
+        .pad { display: none; }
+        #power { min-height: 36px; }
+      }
+      .arcade .tracks {
+        max-height: 41dvh;
+        overflow-y: auto;
+        padding: 0.45em;
+        margin-block: -0.45em;
+        scrollbar-color: #739fde #061e45;
+      }
+      @media (max-height: 510px) and (orientation: landscape) {
+        .arcade .tracks { max-height: 39dvh; }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="game" aria-label="Snowball Siege">
+      <!-- The game draws the arena, actors, snowballs and effects on this canvas. -->
+      <div id="field">
+        <canvas
+          id="arena"
+          width="960"
+          height="540"
+          aria-label="Snowball Siege arena"
+        >
+          Snowball Siege needs a browser that supports the canvas element.
+        </canvas>
+
+        <!-- The game reveals these counters when a run begins. -->
+        <div id="hud" hidden>
+          <div class="hudGroup left">
+            <div id="hearts"></div>
+            <div id="starMeter"></div>
+          </div>
+          <div class="hudGroup middle">
+            <span id="wave"></span>
+            <div id="progress"><div></div></div>
+          </div>
+          <div class="hudGroup right">
+            <span id="score"></span>
+            <button data-act="pause" class="iconBtn" aria-label="Pause" title="Pause (P)"></button>
+          </div>
+
+          <div id="combo" hidden>
+            <span></span>
+            <strong></strong>
+            <i></i>
+          </div>
+          <div id="dashLabel" class="smallHud">
+            <span>Dash</span>
+            <i></i>
+          </div>
+          <button data-act="power" id="power" class="smallHud" hidden></button>
+          <span id="remain" class="smallHud"></span>
+          <div id="boss" hidden>
+            <span>Frostbite</span>
+            <i></i>
+          </div>
+          <div id="message"></div>
+        </div>
+        <div id="count" hidden></div>
+        <div id="stick" hidden><i></i></div>
+      </div>
+
+      <!-- The game adds Northern Express here when the local player loads. -->
+      <section id="home" aria-labelledby="title">
+        <h1 id="title" class="sr">Snowball Siege</h1>
+        <div
+          id="titleArt"
+          role="img"
+          aria-label="A kid and a snowman face off in a snowy village."
+        ></div>
+        <div id="record" class="badge"></div>
+        <button class="badge" data-act="maps" id="mapsButton">Map &amp; powers</button>
+        <button class="badge" id="arcadeButton" data-act="arcade">Arcade</button>
+
+        <div class="homeButtons">
+          <button class="big primary" data-act="start">Play</button>
+          <button class="big secondary" data-act="how">How to play</button>
+          <div class="modeSwitch" role="group" aria-label="Difficulty">
+            <button data-act="classic" aria-pressed="true" title="Classic campaign">
+              Classic
+            </button>
+            <button
+              data-act="blizzard"
+              aria-pressed="false"
+              title="Blizzard with faster packs, ice armor and double storms"
+            >
+              Blizzard
+            </button>
+          </div>
+        </div>
+        <div id="byline">Built by Rishik Rontala <span>· AI prototype</span></div>
+      </section>
+
+      <!-- The snow layer lets clicks pass through to the buttons below it. -->
+      <canvas id="flakes" aria-hidden="true"></canvas>
+      <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading" hidden></section>
+      <nav id="utilities" aria-label="Game settings">
+        <button class="iconBtn" data-act="audio" aria-label="Sound"></button>
+        <button class="iconBtn" data-act="fullscreen" aria-label="Fullscreen"></button>
+      </nav>
+      <div id="mobile" hidden>
+        <div class="pad">Drag to move</div>
+        <button class="big" data-act="dash">Dash</button>
+      </div>
+      <div id="announce" class="sr" aria-live="polite"></div>
+    </main>
+    <noscript>Enable JavaScript to play Snowball Siege.</noscript>
+  </body>
+</html>
