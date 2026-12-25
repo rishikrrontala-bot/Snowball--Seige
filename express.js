@@ -1,6 +1,6 @@
 // Production renderer and route selector. The user's game.js, when present,
 // registers its own title button first and keeps control of its own courses.
-import { play } from '../../../Cybersecurity and AI /The Twelve Seconds of Christmas/snowball-siege/src/audio.js'
+import { play } from './engine/src/audio.js'
 import {
   starRoutes,
   instructions,
@@ -8,10 +8,10 @@ import {
   advanceStars,
   starSample,
   startEncounter,
-} from '../../../Cybersecurity and AI /The Twelve Seconds of Christmas/snowball-siege/src/starfall.js'
-import { makeStarPainter } from '../../../Cybersecurity and AI /The Twelve Seconds of Christmas/snowball-siege/src/starfall-art.js'
-import { createBattleArt } from '../../../Cybersecurity and AI /The Twelve Seconds of Christmas/snowball-siege/src/express-art.js'
-import { battleRoutes, battleStep, freshBattle, battleColors, absorb } from '../../../Cybersecurity and AI /The Twelve Seconds of Christmas/snowball-siege/src/express-battles.js'
+} from './engine/src/starfall.js'
+import { makeStarPainter } from './engine/src/starfall-art.js'
+import { createBattleArt } from './engine/src/express-art.js'
+import { battleRoutes, battleStep, freshBattle, battleColors, absorb } from './engine/src/express-battles.js'
 const TAU = Math.PI * 2
 const STEP = 1 / 120
 const FLOOR = 430

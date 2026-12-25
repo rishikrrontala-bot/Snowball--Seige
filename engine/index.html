@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="author" content="Rishik Rontala" />
+    <meta name="theme-color" content="#071741" />
+    <meta
+      name="description"
+      content="Cross three winter arenas and beat three bosses before midnight in this offline snowball adventure."
+    />
+    <title>Snowball Siege</title>
+  </head>
+  <body>
+    <main id="game" aria-label="Snowball Siege">
+      <div id="field">
+        <canvas id="arena" width="960" height="540" aria-label="Snowball Siege arena"></canvas>
+        <div id="hud" hidden>
+          <div class="hudGroup left">
+            <div id="hearts"></div>
+            <div id="starMeter"></div>
+          </div>
+          <div class="hudGroup middle">
+            <span id="wave"></span>
+            <div id="progress"><div></div></div>
+          </div>
+          <div class="hudGroup right">
+            <span id="score"></span
+            ><button data-act="pause" class="iconBtn" aria-label="Pause" title="Pause (P)"></button>
+          </div>
+          <div id="combo" hidden><span></span><strong></strong><i></i></div>
+          <div id="dashLabel" class="smallHud"><span>Dash</span><i></i></div>
+          <button data-act="power" id="power" class="smallHud" hidden></button>
+          <span id="remain" class="smallHud"></span>
+          <div id="boss" hidden><span>Frostbite</span><i></i></div>
+          <div id="message"></div>
+        </div>
+        <div id="count" hidden></div>
+        <div id="stick" hidden><i></i></div>
+      </div>
+      <section id="home">
+        <h1 class="sr">Snowball Siege</h1>
+        <div
+          id="titleArt"
+          role="img"
+          aria-label="Snowball Siege. A kid and a snowman face off in a snowy village."
+        ></div>
+        <div id="record" class="badge"></div>
+        <button class="badge" data-act="maps" id="mapsButton">Map &amp; powers</button>
+        <button class="badge" id="arcadeButton" data-act="arcade">Arcade</button>
+        <div class="homeButtons">
+          <button class="big primary" data-act="start"></button>
+          <button class="big secondary" data-act="how"></button>
+          <div class="modeSwitch" role="group" aria-label="Difficulty">
+            <button data-act="classic" aria-pressed="true" title="Classic — the original campaign">
+              Classic
+            </button>
+            <button
+              data-act="blizzard"
+              aria-pressed="false"
+              title="Blizzard — faster packs, ice armor and double storms"
+            >
+              Blizzard
+            </button>
+          </div>
+        </div>
+        <div id="byline">Built by Rishik Rontala <span>· AI prototype</span></div>
+      </section>
+      <canvas id="flakes" aria-hidden="true"></canvas>
+      <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading" hidden></section>
+      <nav id="utilities" aria-label="Game settings">
+        <button class="iconBtn" data-act="audio"></button>
+        <button class="iconBtn" data-act="fullscreen"></button>
+      </nav>
+      <div id="mobile" hidden>
+        <div class="pad">Drag to move</div>
+        <button class="big" data-act="dash">Dash</button>
+      </div>
+      <div id="announce" class="sr" aria-live="polite"></div>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

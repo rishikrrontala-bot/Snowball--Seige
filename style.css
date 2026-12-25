@@ -29,7 +29,7 @@ body:before {
   inset: -30px;
   background:
     linear-gradient(#020c2bbf, #040f2bbb),
-    url('../../../Cybersecurity%20and%20AI%20/The%20Twelve%20Seconds%20of%20Christmas/snowball-siege/public/title.png') center/cover;
+    url('./engine/public/title.png') center/cover;
   filter: blur(23px);
 }
 .sr {
@@ -59,7 +59,7 @@ body:before {
 #titleArt {
   position: absolute;
   inset: 0;
-  background: center/100% 100% no-repeat url('../../../Cybersecurity%20and%20AI%20/The%20Twelve%20Seconds%20of%20Christmas/snowball-siege/public/title.png');
+  background: center/100% 100% no-repeat url('./engine/public/title.png');
   image-rendering: auto;
 }
 #field {
