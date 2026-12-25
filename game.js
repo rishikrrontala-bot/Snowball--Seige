@@ -2250,7 +2250,7 @@ export function battleStep(run, dt, throwing, spark, toast) {
       const why = absorb(
         run,
         { guard: 'Stopped by a toy guard', imp: 'Snow imp ambush', bat: 'Caught by a bauble bat' }[
-          o.kind
+        o.kind
         ],
         spark,
         toast,
@@ -3100,28 +3100,28 @@ export function createBattleArt({
     }
   }
   function headwear(style, t) {
-    if(style==='ink'){
-      polygon([[-18,-19],[-22,-34],[-8,-30],[0,-44],[9,-30],[22,-34],[18,-19]],night)
-      polygon([[-15,-23],[-18,-30],[-8,-26],[0,-40],[7,-26],[18,-30],[12,-23]],'#dc67dc')
-      box(-14,-24,28,4,gold)
-      star(0,-29,6,mint)
+    if (style === 'ink') {
+      polygon([[-18, -19], [-22, -34], [-8, -30], [0, -44], [9, -30], [22, -34], [18, -19]], night)
+      polygon([[-15, -23], [-18, -30], [-8, -26], [0, -40], [7, -26], [18, -30], [12, -23]], '#dc67dc')
+      box(-14, -24, 28, 4, gold)
+      star(0, -29, 6, mint)
     }
-    if(style==='twins'){
-      for(const d of [-1,1]){
-        circle(d*13,-22,10,night)
-        circle(d*13,-22,7,d===1?mint:red)
-        box(d*13-2,-24,5,5,gold)
+    if (style === 'twins') {
+      for (const d of [-1, 1]) {
+        circle(d * 13, -22, 10, night)
+        circle(d * 13, -22, 7, d === 1 ? mint : red)
+        box(d * 13 - 2, -24, 5, 5, gold)
       }
-      box(-9,-29,18,6,'#e5b6ff')
+      box(-9, -29, 18, 6, '#e5b6ff')
     }
-    if(style==='stag'){
-      for(const d of [-1,1]){
-        line(d*7,-21,d*17,-39,5,mint)
-        line(d*11,-29,d*22,-30,4,gold)
-        line(d*11,-29,d*7,-36,4,mint)
-        star(d*17,-40,5,gold)
+    if (style === 'stag') {
+      for (const d of [-1, 1]) {
+        line(d * 7, -21, d * 17, -39, 5, mint)
+        line(d * 11, -29, d * 22, -30, 4, gold)
+        line(d * 11, -29, d * 7, -36, 4, mint)
+        star(d * 17, -40, 5, gold)
       }
-      box(-14,-25,28,5,'#8e62fe')
+      box(-14, -25, 28, 5, '#8e62fe')
     }
     if (style === 'biscuit') {
       box(-17, -26, 34, 5, night)
@@ -3519,12 +3519,12 @@ export const myStarfall = (() => {
     }
     const boss = chapter.leader
       ? {
-          name: chapter.leader.name,
-          kind: chapter.leader.kind,
-          start: segments[count].start,
-          hp: marks.length - segments[count].first,
-          phases: phases.length,
-        }
+        name: chapter.leader.name,
+        kind: chapter.leader.kind,
+        start: segments[count].start,
+        hp: marks.length - segments[count].first,
+        phases: phases.length,
+      }
       : null
     // Last flag is just before a boss, or before the last ordinary phrase.
     const flags = [
@@ -4323,26 +4323,504 @@ export const myStarfall = (() => {
       }
       for (let i = 1; i < f.trail.length; i++) {
         const x = axis - (f.trail.length - i) * 2.2
-        // RESUME PART 27 HERE. Replace this comment through the end of the file
-        // with the 520-line continuation. These temporary closings let you test now.
         line(x - 2.2, f.trail[i - 1], x, f.trail[i], i * 0.15, c + 'ac')
+        if (i % 7 === 0) shine(x, f.trail[i], 3, snow)
       }
+      at(axis, s.y, () => {
+        g.rotate(Math.max(-0.48, Math.min(0.48, s.vy / 800)))
+        if (dive) ray(t)
+        else {
+          for (const d of [-1, 1]) {
+            const x = d * 10
+            const length = 23 + 6 * Math.sin(t * 31) - s.vy * 0.036
+            polygon([[x - 7, 10], [x, 10 + length], [x + 7, 10]], '#ff6537')
+            polygon([[x - 4, 13], [x, 13 + length * 0.62], [x + 4, 13]], gold)
+          }
+          hero(t, '#f09028')
+          box(-13, 12, 26, 6, '#ffe796')
+        }
+      })
+    }
+
+    // PART 28 — THE BELL CONCERT AND MIRROR SKATERS
+    function clapper(t, color) {
+      const d = Math.sin(t * 5) * 4
+      circle(0, -17, 7, ink)
+      circle(0, -17, 4, color)
+      circle(d, 15, 8, ink)
+      circle(d, 15, 5, gold)
+      polygon([[-25, 14], [-18, 1], [-15, -13], [0, -19], [15, -13], [18, 1], [25, 14]], ink)
+      polygon([[-19, 10], [-14, -1], [-12, -10], [0, -15], [12, -10], [14, -1], [19, 10]], color)
+      box(-20, 6, 40, 5, '#ffeb98')
+      eyes(0, -4, 8, ink)
+    }
+    function concert(s, marks) {
+      const t = s.time,
+        f = s.fight,
+        now = starClock(s),
+        y = 299
+      const section = s.route.segments[f.modeIndex]
+      const beat = section.spacing
+      const dt = now - s.route.marks[section.first].t
+      const pulse = (((dt / beat) % 1) + 1) % 1
+      box(0, y - 53, 960, 106, '#100d35df')
+      for (let j = -2; j <= 2; j++) box(0, y + j * 22, 960, 2, '#c373816b')
+      const speed = 262
+      for (let j = 0; j < 11; j++) {
+        const x = axis + (j - pulse) * beat * speed
+        box(x - 1, y - 51, 2, 102, '#ffe6d237')
+      }
+      at(75, y + 19, () => hero(t, '#d62846'), 1.72)
+      ring(axis, y, 42 + 8 * (1 - pulse), 3, '#fddb6566')
+      circle(axis, y, 39, ink)
+      ring(axis, y, 39, 5, f.burst > 0 ? mint : gold)
+      for (const d of [-1, 1]) {
+        polygon([[axis - 10, y + 58 * d], [axis, y + 45 * d], [axis + 10, y + 58 * d]], gold)
+      }
+      for (const mark of marks) {
+        const x = axis + (mark.t - now) * speed
+        if (x > 1010) continue
+        if (Math.abs(x - axis) <= mark.window * speed) {
+          flare(axis, y, 62, gold)
+          text('TAP', axis, y - 83, 26, gold)
+        }
+        at(
+          x,
+          y,
+          () => {
+            g.rotate(Math.sin(t * 6 + mark.index) * 0.15)
+            clapper(t, mark.gift ? '#ff5870' : gold)
+          },
+          1.16,
+        )
+        if (mark.gift) present(x, y - 68, t)
+      }
+      if (!s.preview && !f.boss && s.x < 2.05) {
+        text('Wait for the ring', 475, 192, 29, gold)
+      }
+    }
+    function skate(s, marks) {
+      const t = s.time,
+        f = s.fight,
+        now = starClock(s)
+      const center = 274
+      const spread = (v) => 46 + 88 * v
+      const split = splitDuet(s)
+      const track = (v, d) => (d < 0 && split ? 1 - v : v)
+      line(0, center, 960, center, 4, '#cbe6ff9e')
+      for (const d of [-1, 1]) {
+        for (const v of [0, 1]) {
+          const y = center + d * spread(v)
+          box(0, y - 28, 960, 56, '#0b133e55')
+          box(0, y + 25, 960, 3, v ? '#ffb4f6' : '#9dfbea')
+          for (let i = 0; i < 36; i++) {
+            const x = 960 - ((i * 53 + t * 213) % 980)
+            box(x, y + 19, 12, 2, '#ffffff70')
+          }
+        }
+        for (const m of marks) {
+          if (m.side && m.side !== d) continue
+          const x = axis + (m.t - now) * 373
+          if (x > 1020) continue
+          const good = center + d * spread(track(m.value, d))
+          const bad = center + d * spread(track(1 - m.value, d))
+          at(
+            x,
+            bad,
+            () => {
+              for (const side of [-1, 1]) {
+                const offset = 10 * Math.sin(t * 10)
+                polygon(
+                  [
+                    [side * 10, -8],
+                    [side * 43, -20 + offset],
+                    [side * 32, 8 + offset],
+                    [side * 9, 18],
+                  ],
+                  ink,
+                )
+                polygon(
+                  [
+                    [side * 12, -4],
+                    [side * 36, -14 + offset],
+                    [side * 26, 6 + offset],
+                    [side * 9, 12],
+                  ],
+                  '#a79be7',
+                )
+              }
+              clapper(t, red)
+            },
+            1.09,
+          )
+          ring(x, good, 22, 3, mint)
+          if (m.gift && d > 0) present(x, good, t)
+          else star(x, good, 12, mint)
+        }
+        const y = center + d * spread(track(f.spread, d))
+        for (let j = 0; j < 12; j++)
+          box(
+            axis - 30 - j * 10,
+            y + 14 + Math.sin(j + 0.3 * t) * 3,
+            9,
+            3,
+            d === 1 ? '#bdfdf6' : '#ffd1fc',
+          )
+        at(axis, y, () => {
+          g.rotate(Math.sin(t * 7) * 0.12)
+          hero(t, d > 0 ? '#1eb99c' : '#d93886')
+          box(-19, 18, 38, 4, ink)
+          box(-18, 19, 37, 2, snow)
+        })
+      }
+      if (split) {
+        line(
+          axis,
+          center - spread(1 - f.spread) + 28,
+          axis,
+          center + spread(f.spread) - 30,
+          2,
+          '#feccff62',
+        )
+        text('SPLIT', 87, center, 23, gold)
+      } else text(f.pair ? 'OUT' : 'IN', 87, center, 23, gold)
+    }
+
+    // PART 29 — ADMIRAL INK, THE BELL TWINS AND THE ECLIPSE STAG
+    function admiral(t, phase) {
+      for (let i = 0; i < 7; i++) {
+        const dx = (i - 3) * 16
+        for (let j = 0; j < 8; j++) {
+          const u = dx + Math.sin(t * 5 - j * 0.85 + i) * j * 2
+          const v = 26 + j * 10 - Math.abs(i - 3) * j * 1.85
+          circle(u, v, 15 - j, ink)
+          circle(u, v, 12 - j, '#be49b5')
+          circle(u - 3, v + 2, 4 - j * 0.3, '#ff9ece')
+        }
+      }
+      circle(0, 0, 68, ink)
+      circle(0, 0, 62, phase ? '#ec447a' : '#9141c5')
+      circle(-15, -22, 29, '#f289cf')
+      box(-58, -13, 116, 33, ink)
+      eyes(0, 3, 24, gold)
+      circle(0, 28, 13, ink)
+      ring(0, 28, 9, 5, '#ff8bb7')
+      polygon([[-54, -37], [-72, -87], [-33, -68], [0, -101], [32, -68], [72, -87], [52, -37]], ink)
+      polygon([[-49, -42], [-58, -75], [-28, -58], [0, -91], [28, -58], [58, -75], [49, -42]], '#27567b')
+      box(-53, -49, 106, 9, gold)
+      star(0, -67, 16, gold)
+    }
+    function twins(t, act) {
+      for (const d of [-1, 1])
+        at(Math.cos(t * 2) * 26 * d, d * (67 + 9 * Math.sin(t * 4)), () => {
+          g.rotate(d * 0.14 * Math.sin(t * 5))
+          const c = d < 0 ? '#ff6e9f' : '#6af7ff'
+          for (let j = 0; j < 8; j++) {
+            circle(d * (21 + 9 * j), Math.sin(j + t * 3) * 16, 14 - j, ink)
+            circle(d * (21 + 9 * j), Math.sin(j + t * 3) * 16, 11 - j, c)
+          }
+          at(0, 0, () => clapper(t, c), 2.24)
+          box(-41, -35, 82, 9, ink)
+          box(-40, -32, 80, 4, gold)
+          star(0, -43, act ? 18 : 13, gold)
+        })
+    }
+    function stag(t, act) {
+      const c = [mint, '#ff8ddb', '#7bc5ff', gold][act]
+      for (const d of [-1, 1])
+        at(d * 14, -24, () => {
+          g.scale(d, 1)
+          // Forked glass antlers, with a light for each change of form.
+          for (const [w, col] of [
+            [16, ink],
+            [9, c],
+          ]) {
+            line(9, 9, 53, -18, w, col)
+            line(53, -18, 76, -63, w, col)
+            line(53, -18, 48, -52, w, col)
+            line(67, -44, 96, -63, w, col)
+            line(30, -2, 19, -55, w, col)
+          }
+          for (let k = 0; k <= act; k++) star([77, 48, 96, 19][k], [-66, -56, -65, -57][k], 10, gold)
+          polygon([[12, 10], [73, 0], [54, 32], [12, 37]], ink)
+          polygon([[19, 14], [59, 7], [46, 25], [18, 30]], '#a86ac4')
+        })
+      polygon([[-58, -20], [-37, -53], [37, -53], [58, -20], [41, 28], [21, 72], [-21, 72], [-41, 28]], ink)
+      polygon(
+        [
+          [-50, -20],
+          [-34, -46],
+          [34, -46],
+          [50, -20],
+          [36, 25],
+          [12, 61],
+          [-16, 61],
+          [-35, 25],
+        ],
+        '#453782',
+      )
+      for (const d of [-1, 1]) {
+        polygon([[0, -37], [d * 42, -26], [d * 31, 22], [0, 59]], d < 0 ? '#795abb' : '#5538a1')
+        line(d * 12, 10, d * 38, -4, 12, ink)
+        line(d * 13, 8, d * 35, -4, 6, c)
+        box(d * 26 - 4, 17, 8, 6, snow)
+      }
+      gem(0, -25, 14, c)
+      circle(0, 45, 24, ink)
+      circle(0, 42, 15, red)
+      circle(-4, 38, 5, snow)
+      shine(-9, 34, 6 + Math.sin(t * 5) * 2, gold)
+    }
+    function monster(s) {
+      const b = s.fight.boss; if (!b?.hp) return; const t = s.time; const x = (s.preview ? 699 : 795) + Math.sin(t * 2.3) * 25
+      const y = (s.mode === 'chime' ? 187 : s.mode === 'duet' ? 273 : 232) + 14 * Math.sin(t * 3.25)
+      at(
+        x,
+        y,
+        () => {
+          flare(0, 0, 132, '#fa89ee')
+          for (let j = 0; j < 8; j++) {
+            const a = t * 0.97 + (j * TAU) / 8
+            shine(Math.cos(a) * 112, Math.sin(a) * 103, 5, gold)
+          }
+          if (b.kind === 'ink') admiral(t, b.act)
+          else if (b.kind === 'twins') twins(t, b.act)
+          else stag(t, b.act)
+          if (b.flash > 0) circle(0, 0, 77, '#ffffff58')
+        },
+        s.mode === 'chime' ? 0.79 : 1,
+      )
+    }
+    function heart(x, y, active) {
+      const c = active ? red : '#485778'
+      at(x, y, () => {
+        polygon(
+          [
+            [-12, -6],
+            [-7, -11],
+            [-2, -11],
+            [0, -7],
+            [4, -11],
+            [9, -11],
+            [13, -6],
+            [13, 0],
+            [0, 13],
+            [-12, 0],
+          ],
+          c,
+        )
+        if (active) box(-8, -7, 5, 4, snow)
+      })
+    }
+    function status(s) {
+      const f = s.fight,
+        b = f.boss,
+        color = accents[s.mode]
+      const tip = splitDuet(s)
+        ? 'Split pair · Tap to swap tracks'
+        : s.mode === 'dive' && b?.act > 0
+          ? 'Follow the drifting stars'
+          : instructions[s.mode]
+      box(0, 0, 960, 82, ink)
+      box(0, 78, 960, 4, color)
+      text(s.route.title, 21, 27, 30, snow, 'left')
+      text(
+        s.practice ? 'STARFALL  /  PRACTICE' : 'NORTHERN EXPRESS  /  STARFALL',
+        22,
+        56,
+        19,
+        color,
+        'left',
+      )
+      const fill = b ? b.hp / b.hpMax : s.x / s.route.length; box(296, 23, 327, 14, '#2f4671')
+      box(296, 23, 327 * fill, 14, b ? red : color)
+      if (!b)
+        for (const flag of s.route.flags) box(296 + (327 * flag) / s.route.length, 20, 3, 20, gold)
+      text(
+        b ? b.name + '  ·  ' + b.hp + ' left  ·  ' + (b.act + 1) + '/' + b.phases : Math.floor(fill * 100) + '%   ·   ' + f.defeated + '/' + s.route.targets + ' defeated',
+        460,
+        55,
+        22,
+        snow,
+      )
+      for (let i = 0; i < 3; i++) heart(677 + 34 * i, 39, i < f.hp)
+      present(804, 40, 0)
+      text(s.gifts.length + '/3', 847, 41, 26, gold)
+      box(0, 467, 960, 73, ink)
+      box(0, 467, 960, 4, color)
+      text(modeNames[s.mode].toUpperCase(), 22, 505, 28, color, 'left')
+      text(tip, 499, 505, 25, snow)
+      text('× ' + f.chain + ' streak', 935, 505, 24, gold, 'right')
+      if (f.sting > 0) {
+        box(0, 82, 960, 385, '#fb335323')
+        box(0, 82, 8, 385, red)
+        box(952, 82, 8, 385, red)
+      }
+      if (f.resultTime > 0) {
+        const label = f.result; const w = Math.max(108, label.length * 12)
+        box(480 - w / 2, 91, w, 30, '#09193de8')
+        text(label, 480, 105, 24, f.sting > 0 ? red : gold)
+      }
+      if (s.noticeTime > 0) {
+        const title =
+          (b?.hp ? b.name + '   ' + (b.act + 1) + ' / ' + b.phases + '   ·   ' : '') +
+          modeNames[s.mode]
+        const w = Math.max(368, title.length * 13)
+        box(480 - w / 2, 147, w, 73, '#061330ee')
+        box(480 - w / 2, 147, w, 3, color)
+        text(title, 480, 168, 27, color)
+        text(tip, 480, 199, 22, snow)
+      }
+    }
+    return function draw(s) {
+      const f = s.fight,
+        marks = upcoming(s)
+      g.save()
+      g.beginPath()
+      g.rect(0, 80, 960, 390)
+      g.clip()
+      base(s)
+      if (s.mode !== 'sled') monster(s)
+      if (s.mode === 'sled') {
+        sled(s, marks)
+        monster(s)
+      } else if (s.mode === 'dive' || s.mode === 'rocket') flight(s, marks)
+      else if (s.mode === 'chime') concert(s, marks)
+      else skate(s, marks)
+      for (const p of f.returns) {
+        const v = p.age / 0.44
+        const from = p.mode === 'sled' ? 480 + (p.lane - 1) * 230 : axis; const y0 = p.mode === 'sled' ? 395 : p.mode === 'chime' ? 299 : p.y; const x = from + v * ((f.boss ? 790 : from + 204) - from)
+        const y = y0 * (1 - v) + (f.boss ? 218 : y0 - 87) * v - 44 * Math.sin(v * Math.PI)
+        flare(x, y, 22, gold)
+        star(x, y, 13 * (1 - v) + 4, snow)
+        for (let j = 0; j < 8; j++) {
+          const a = (j * TAU) / 8
+          shine(from + Math.cos(a) * v * 76, y0 + Math.sin(a) * v * 76, 4 * (1 - v), gold)
+        }
+      }
+      g.restore()
+      status(s)
     }
   }
 
-  // Only completed Starfall logic is available until the renderer is finished.
+  // PART 30 — START A RUN AND RESTORE PRACTICE CHECKPOINTS
+  function start(level, practice = false) {
+    const route = starRoutes[level - 13]
+    if (!Number.isInteger(level) || !route) throw new RangeError('Choose a level from 13 to 18')
+    return {
+      level,
+      route,
+      practice,
+      phase: 'riding',
+      mode: route.segments[0].mode,
+      fight: freshStars(),
+      time: 0,
+      x: 0,
+      y: 270,
+      vy: 0,
+      gifts: [],
+      saved: null,
+      notice: '',
+      noticeTime: 0,
+    }
+  }
+
+  function checkpoint(s) {
+    const { time, x, y, vy, mode, gifts, fight } = s; s.saved = structuredClone({ time, x, y, vy, mode, gifts, fight })
+  }
+
+  function retry(s) {
+    const run = start(s.level, s.practice)
+    if (s.practice && s.saved) {
+      Object.assign(run, structuredClone(s.saved))
+      run.saved = s.saved; run.encounterOnly = Boolean(s.encounterOnly)
+    }
+    return run }
+
+  function practiceBoss(level) {
+    const run = start(level, true)
+    if (!run.route.boss) throw new RangeError('Choose a boss on level 14, 16 or 18')
+    return startEncounter(run, checkpoint)
+  }
+
+  // Use one tick per 1/120 second. A tap lasts one tick. A hold can last many.
+  function step(run, pressed = false, held = false) {
+    if (run.phase === 'riding') advanceStars(run, 1 / 120, pressed, held, checkpoint)
+    return run }
+
   return {
     routes: starRoutes,
     instructions,
     modeNames,
     accents,
-    freshStars,
-    advanceStars,
+    start,
+    step,
+    retry,
+    practiceBoss,
     starSample,
-    startEncounter,
     upcoming,
     starClock,
-    splitDuet,
-    swimmerHeight,
+    makeStarPainter,
   }
 })()
+
+// PART 31 — PLAY THROUGH ALL SIX ROUTES IN NODE
+// Test input stays inside this block. Browser play always uses the player's controls.
+if (typeof window === 'undefined') {
+  const { start, step, retry, upcoming, starClock, practiceBoss } = myStarfall; function testInput(s) {
+    const f = s.fight; const mark = upcoming(s)[0]
+    const ahead = mark ? mark.t - starClock(s) : Infinity; if (s.mode === 'chime') return [ahead < 0.018, false]
+    if (s.mode === 'sled')
+      return [ahead < 0.54 && f.lane !== mark.value && Math.abs(f.laneDraw - f.lane) < 0.03, false]
+    if (s.mode === 'duet') return [ahead < 0.46 && f.pair !== mark.value, false]
+    const goal = mark?.value ?? 270
+    if (s.mode === 'dive') {
+      // A sawtooth inside the safe opening, without frame-perfect tapping.
+      const bias = s.vy < 0 ? -21 : 21
+      return [false, s.y > goal + bias]
+    }
+    // The boot thrust traces an arc with a rise of 55 pixels. Plan the
+    // start of its next arc by the height of the next fuel ring.
+    const threshold = goal + 27
+    return [s.vy >= 0 && (s.y >= threshold || (s.y > goal + 5 && ahead < 0.13)), false]
+  }
+
+  function finish(run, expectedGifts) {
+    for (let i = 0; i < 12000 && run.phase === 'riding'; i++) {
+      step(run, ...testInput(run))
+    }
+    const title = run.route.title; if (run.phase !== 'delivered') throw new Error(title + ' did not finish')
+    if (run.fight.hp !== 3) throw new Error(title + ' lost a heart')
+    if (run.gifts.length !== expectedGifts) throw new Error(title + ' has a missing gift')
+    if (run.route.boss && run.fight.boss?.hp !== 0) throw new Error(title + ' has a surviving boss')
+    return run }
+
+  const results = []
+  for (let level = 13; level <= 18; level++) {
+    const run = finish(start(level), 3)
+    const { route, fight } = run; if (fight.defeated !== route.targets) throw new Error(route.title + ' has a target count error')
+    if (fight.best !== route.marks.length) throw new Error(route.title + ' broke the streak')
+    const idle = start(level)
+    for (let i = 0; i < 12000 && idle.phase === 'riding'; i++) step(idle)
+    if (idle.phase !== 'crashed' || idle.fight.hp !== 0) {
+      throw new Error(route.title + ' lets an idle player survive')
+    }
+    const restarted = retry(idle)
+    if (restarted.x !== 0 || restarted.fight.hp !== 3) throw new Error('Retry failed on ' + route.title)
+
+    const practice = finish(start(level, true), 3)
+    if (!practice.saved || practice.fight.flag !== 2) throw new Error(route.title + ' lost a checkpoint')
+    finish(retry(practice), 3)
+    if (route.boss) finish(practiceBoss(level), 0)
+    results.push({
+      level,
+      route: route.title,
+      mode: route.label,
+      gifts: run.gifts.length,
+      targets: fight.defeated,
+      boss: route.boss?.name ?? 'None',
+    })
+  }
+  console.table(results)
+  console.log('Starfall levels 13–18 passed.')
+}
